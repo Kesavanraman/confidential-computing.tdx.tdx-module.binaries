@@ -166,13 +166,19 @@ def get_supported_cpu_family_model(blob_path: str) -> list[int]:
 
     try:
         with open(blob_path, "rb") as f:
-            f.seek(0x1000 + 1024)  # Offset to the sigstruct + offset to the number of entries
+            f.seek(0x1000 + 4)  # Offset to the sigstruct + offset to the header length
+            header_length_bytes = f.read(4)
+            if len(header_length_bytes) != 4:
+                raise ValueError("Invalid header length")
+            header_length = struct.unpack("<I", header_length_bytes)[0] * 4  # Header length is in dwords
+
+            f.seek(0x1000 + header_length + 124)  # Offset to the sigstruct + offset to the number of entries
             num_entries_bytes = f.read(4)
             if len(num_entries_bytes) != 4:
                 raise ValueError("Invalid number of entries length")
             num_entries = struct.unpack("<I", num_entries_bytes)[0]
 
-            f.seek(0x1000 + 1028)  # Offset to the sigstruct + offset to the entries
+            f.seek(0x1000 + header_length + 128)  # Offset to the sigstruct + offset to the entries
             for _ in range(num_entries):
                 entry_bytes = f.read(4)
                 if len(entry_bytes) != 4:

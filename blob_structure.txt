@@ -28,13 +28,17 @@ struct tdx_blob
 	_u32 sigstruct_nr_pages;   // Number of 4KB pages occupied by sigstruct data
 	_u32 module_nr_pages;      // Number of 4KB pages occupied by module data
 	_u8  reserved[4076];       // Reserved space to pad the header to 4KB
-	_u8  sigstruct[];          // intel_tdx_module.so.sigstruct, 4KB aligned, zero-padded
+	_u8  sigstruct[];          // intel_tdx_module.so.sigstruct; size of [sigstruct_nr_pages * 4096 bytes], 4KB aligned, zero-padded
 	_u8  module[];             // intel_tdx_module.bin, 4KB aligned
 }
 
 
 ** The <version> field is defined to be 2.0 (0x200).
-** For sigstruct files that are 2KB, <sigstruct_nr_pages> is equal to one.
+** <sigstruct_nr_pages> is the number of 4KB pages required to hold the sigstruct
+** (i.e. ceil(sigstruct_size / 4096)). The sigstruct file must be <= 16KB, so
+** this value is between 1 and 4. A 2KB sigstruct still occupies one page and is
+** zero-padded to 4KB. The sigstruct region is <sigstruct_nr_pages> * 4096
+** bytes, and the module begins at offset 4096 + <sigstruct_nr_pages> * 4096.
 ** <module_nr_pages> is the number of 4KB pages required to hold the module binary
 ** (i.e. ceil(module_size / 4096)).
 ** All reserved fields must be set to zero.

@@ -59,14 +59,14 @@ fi
 
 # Validate sigstruct file size
 sigstruct_size=$(stat -c%s "$sigstruct_file")
-if [ "$sigstruct_size" -ne 2048 ]; then
-    echo "Error: Sigstruct file must be 2KB."
+if [ "$sigstruct_size" -gt 16384 ]; then
+    echo "Error: Sigstruct file must be <=16KB."
     exit 1
 fi
 
 module_length=$(stat -c%s "$bin_file")
 module_nr_pages=$(( (module_length + 4095) / 4096 ))
-sigstruct_nr_pages=1
+sigstruct_nr_pages=$(( (sigstruct_size + 4095) / 4096 ))
 sigstruct_padded_size=$((sigstruct_nr_pages * 4096))
 sigstruct_pad_bytes=$((sigstruct_padded_size - sigstruct_size))
 
